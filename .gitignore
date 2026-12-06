@@ -1,0 +1,14 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/data/
+
+# Node / 前端构建
+frontend/node_modules/
+frontend/dist/
+
+# 系统/编辑器
+.DS_Store
+*.swp

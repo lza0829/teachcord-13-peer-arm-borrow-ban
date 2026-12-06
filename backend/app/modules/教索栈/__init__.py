@@ -87,8 +87,16 @@ def 清场归零(c) -> dict:
         ("臂甲", _摘要("home"), _now()),
     )
     c.execute(
+        "INSERT INTO 关节态(臂号,当前摘要,更新时) VALUES(?,?,?)",
+        ("臂乙", _摘要("home-neighbor"), _now()),
+    )
+    c.execute(
         "INSERT INTO 传感册(传感号,臂号,读数摘要,时) VALUES(?,?,?,?)",
         ("感甲", "臂甲", _摘要("0"), _now()),
+    )
+    c.execute(
+        "INSERT INTO 传感册(传感号,臂号,读数摘要,时) VALUES(?,?,?,?)",
+        ("感乙", "臂乙", _摘要("0-neighbor"), _now()),
     )
     c.execute("DELETE FROM 半截脏")
     c.execute("INSERT INTO 半截脏(键,脏) VALUES('录点',0)")
@@ -204,6 +212,12 @@ def 列表(c, 名: str) -> list[dict[str, Any]]:
         "传感册",
         "回放账",
         "空桩",
+        # 租斥切口表（只读旁听/核对用；写入只走 pendant_lease_gate）
+        "租臂册",
+        "臂租位",
+        "器租契",
+        "器态簿",
+        "租契流水",
     }
     if 名 not in 允许:
         raise ValueError(f"未知表:{名}")

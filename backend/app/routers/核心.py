@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.db import 连接
-from app.modules import 教索栈
+from app.modules import 教索栈, pendant_lease_gate as 租约门
 
 api = APIRouter()
 
@@ -40,7 +40,17 @@ def 列表(name: str):
 
 @api.post("/api/清场归零")
 def 清场归零():
-    return _run(教索栈.清场归零)
+    c = 连接()
+    try:
+        r = 教索栈.清场归零(c)
+        租约门.初始化(c)
+        租约门.播种臂册(c)
+        r["租约"] = 租约门.清场租约(c)
+        return r
+    except ValueError as e:
+        raise HTTPException(400, str(e)) from e
+    finally:
+        c.close()
 
 
 @api.post("/api/灌一撮录点")

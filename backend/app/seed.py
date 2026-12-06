@@ -1,5 +1,5 @@
 from app.db import 连接
-from app.modules import 教索栈
+from app.modules import 教索栈, pendant_lease_gate as 租约门
 
 空桩说明 = {
     "半截录点回滚": "空桩待实装",
@@ -23,7 +23,7 @@ from app.modules import 教索栈
     "悬空点收口": "空桩待实装",
     "录放热切": "空桩待实装",
     "传感掩码继承": "空桩待实装",
-    "同票核证": "空桩待实装"
+    "同票核证": "空桩待实装",
 }
 
 
@@ -31,6 +31,10 @@ def 初始化库() -> None:
     c = 连接()
     try:
         教索栈.初始化(c)
+        # 示教器租约独占门：建表、播种臂册（臂甲可租）、拉起即回滚半写/无证租约
+        租约门.初始化(c)
+        租约门.播种臂册(c)
+        租约门.拉起恢复(c)
         for 名, 说明 in 空桩说明.items():
             c.execute(
                 "INSERT OR IGNORE INTO 空桩(名,说明,态) VALUES(?,?,?)",
@@ -38,6 +42,8 @@ def 初始化库() -> None:
             )
         if c.execute("SELECT COUNT(*) FROM 急停栓").fetchone()[0] == 0:
             教索栈.清场归零(c)
+            # 首次清场后租约运行态一并复位（臂册与流水表结构保留）
+            租约门.重置租约态(c)
         else:
             c.commit()
     finally:

@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app import seed
 from app.routers import api
+from app.routers.租约门 import 租约路由
 
 app = FastAPI(title="教索", version="0.1.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -14,3 +15,4 @@ def _启动():
 
 
 app.include_router(api)
+app.include_router(租约路由)
